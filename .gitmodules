@@ -1,0 +1,8 @@
+[submodule "Server"]
+	path = Server
+	url = https://github.com/eldar-kip/Server.git
+	branch = master
+[submodule "TradeSync_project"]
+	path = TradeSync_project
+	url = https://github.com/mersubi/TradeSync-frontend.git
+	branch = feature/redesign
