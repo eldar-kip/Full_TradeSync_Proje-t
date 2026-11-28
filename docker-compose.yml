@@ -178,6 +178,7 @@ services:
         condition: service_completed_successfully
     volumes:
       - ./Server/src:/app/src
+      - ./Server/scripts:/app/scripts
       - models_cache:/models
 
   # ───────────────────────────────────────────────────────────────────────────
