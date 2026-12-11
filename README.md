@@ -86,7 +86,7 @@ Docker автоматически поднимет базы данных, дож
 
 ### 4. Первичное наполнение БД и расчёт эмбеддингов (при первом запуске)
 
-Загрузите тестовых пользователей (`admin@taires.com` / `admin123`, `buyer@taires.com` / `buyer123`), поставщиков и справочник шин, а затем сгенерируйте векторы каталога:
+Загрузите тестовых пользователей (`fulladmin@taires.com` / `fulladmin123` (`full_admin`), `admin@taires.com` / `admin123` (`admin`), `manager@taires.com` / `manager123` (`manager`), `buyer@taires.com` / `buyer123` (`manager`), `user@taires.com` / `user123` (`user` — ожидает подтверждения)), поставщиков и справочник шин, а затем сгенерируйте векторы каталога:
 
 ```bash
 docker compose exec server uv run --no-dev python scripts/seed_db.py
