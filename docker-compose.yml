@@ -4,7 +4,7 @@ services:
   # ───────────────────────────────────────────────────────────────────────────
   db:
     image: pgvector/pgvector:pg15
-    container_name: taires_postgres
+    container_name: tradesync_postgres
     env_file:
       - path: ./Server/.env
         required: false
@@ -13,20 +13,20 @@ services:
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-admin}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-password}
-      POSTGRES_DB: ${POSTGRES_DB:-taires_db}
+      POSTGRES_DB: ${POSTGRES_DB:-tradesync_db}
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-admin} -d $${POSTGRES_DB:-taires_db}" ]
+      test: [ "CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-admin} -d $${POSTGRES_DB:-tradesync_db}" ]
       interval: 5s
       timeout: 5s
       retries: 10
 
   redis:
     image: redis:7-alpine
-    container_name: taires_redis
+    container_name: tradesync_redis
     ports:
       - "6379:6379"
     volumes:
@@ -39,7 +39,7 @@ services:
 
   minio:
     image: pgsty/silo:latest
-    container_name: taires_minio
+    container_name: tradesync_minio
     command: server /data --console-address ":9001"
     env_file:
       - path: ./Server/.env
@@ -65,7 +65,7 @@ services:
   # ───────────────────────────────────────────────────────────────────────────
   migrate:
     build: ./Server
-    container_name: taires_migrate
+    container_name: tradesync_migrate
     command: uv run --no-dev alembic upgrade head
     env_file:
       - path: ./Server/.env
@@ -73,7 +73,7 @@ services:
       - path: ./.env
         required: false
     environment:
-      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-admin}:${POSTGRES_PASSWORD:-password}@db:5432/${POSTGRES_DB:-taires_db}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-admin}:${POSTGRES_PASSWORD:-password}@db:5432/${POSTGRES_DB:-tradesync_db}
       REDIS_URL: redis://redis:6379/0
     depends_on:
       db:
@@ -85,7 +85,7 @@ services:
 
   server:
     build: ./Server
-    container_name: taires_server
+    container_name: tradesync_server
     ports:
       - "8000:8000"
     env_file:
@@ -94,7 +94,7 @@ services:
       - path: ./.env
         required: false
     environment:
-      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-admin}:${POSTGRES_PASSWORD:-password}@db:5432/${POSTGRES_DB:-taires_db}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-admin}:${POSTGRES_PASSWORD:-password}@db:5432/${POSTGRES_DB:-tradesync_db}
       REDIS_URL: redis://redis:6379/0
       SECRET_KEY: ${SECRET_KEY:-dev-secret-key-change-in-production-32chars}
       HF_HOME: /models
@@ -104,10 +104,10 @@ services:
       S3_ENDPOINT_URL: ${S3_ENDPOINT_URL:-http://minio:9000}
       S3_ACCESS_KEY: ${S3_ACCESS_KEY:-minioadmin}
       S3_SECRET_KEY: ${S3_SECRET_KEY:-minioadmin123}
-      S3_BUCKET_MODELS: ${S3_BUCKET_MODELS:-taires-models}
+      S3_BUCKET_MODELS: ${S3_BUCKET_MODELS:-tradesync-models}
       S3_REGION: ${S3_REGION:-us-east-1}
-      ERP_WEBHOOK_URL: ${ERP_WEBHOOK_URL:-}
-      ERP_WEBHOOK_SECRET: ${ERP_WEBHOOK_SECRET:-dev-erp-webhook-hmac-secret}
+      # [1C/ERP DISABLED] ERP_WEBHOOK_URL: ${ERP_WEBHOOK_URL:-}
+      # [1C/ERP DISABLED] ERP_WEBHOOK_SECRET: ${ERP_WEBHOOK_SECRET:-dev-erp-webhook-hmac-secret}
     depends_on:
       db:
         condition: service_healthy
@@ -124,7 +124,7 @@ services:
 
   celery_worker:
     build: ./Server
-    container_name: taires_celery_worker
+    container_name: tradesync_celery_worker
     command: uv run --no-dev celery -A src.server.core.celery_app.celery_app worker -Q celery_tasks --loglevel=info
     env_file:
       - path: ./Server/.env
@@ -132,10 +132,10 @@ services:
       - path: ./.env
         required: false
     environment:
-      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-admin}:${POSTGRES_PASSWORD:-password}@db:5432/${POSTGRES_DB:-taires_db}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-admin}:${POSTGRES_PASSWORD:-password}@db:5432/${POSTGRES_DB:-tradesync_db}
       REDIS_URL: redis://redis:6379/0
-      ERP_WEBHOOK_URL: ${ERP_WEBHOOK_URL:-}
-      ERP_WEBHOOK_SECRET: ${ERP_WEBHOOK_SECRET:-dev-erp-webhook-hmac-secret}
+      # [1C/ERP DISABLED] ERP_WEBHOOK_URL: ${ERP_WEBHOOK_URL:-}
+      # [1C/ERP DISABLED] ERP_WEBHOOK_SECRET: ${ERP_WEBHOOK_SECRET:-dev-erp-webhook-hmac-secret}
     depends_on:
       db:
         condition: service_healthy
@@ -148,7 +148,7 @@ services:
 
   ml_worker:
     build: ./Server
-    container_name: taires_ml_worker
+    container_name: tradesync_ml_worker
     command: uv run --no-dev celery -A src.server.core.celery_app.celery_app worker -Q ml --concurrency=1 --loglevel=info
     env_file:
       - path: ./Server/.env
@@ -156,7 +156,7 @@ services:
       - path: ./.env
         required: false
     environment:
-      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-admin}:${POSTGRES_PASSWORD:-password}@db:5432/${POSTGRES_DB:-taires_db}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-admin}:${POSTGRES_PASSWORD:-password}@db:5432/${POSTGRES_DB:-tradesync_db}
       REDIS_URL: redis://redis:6379/0
       HF_HOME: /models
       EMBEDDING_MODEL: ${EMBEDDING_MODEL:-intfloat/multilingual-e5-large}
@@ -165,7 +165,7 @@ services:
       S3_ENDPOINT_URL: ${S3_ENDPOINT_URL:-http://minio:9000}
       S3_ACCESS_KEY: ${S3_ACCESS_KEY:-minioadmin}
       S3_SECRET_KEY: ${S3_SECRET_KEY:-minioadmin123}
-      S3_BUCKET_MODELS: ${S3_BUCKET_MODELS:-taires-models}
+      S3_BUCKET_MODELS: ${S3_BUCKET_MODELS:-tradesync-models}
       S3_REGION: ${S3_REGION:-us-east-1}
     depends_on:
       db:

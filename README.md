@@ -1,8 +1,8 @@
-# TradeSync / tAIres — Платформа автоматизации B2B-закупок шин
+# TradeSync — Платформа автоматизации B2B-закупок шин
 
-Единый корневой репозиторий, объединяющий клиентскую часть (**TradeSync**) и серверную часть (**tAIres Server**) через Git Submodules и единый `docker-compose.yml` для запуска одной командой.
+Единый корневой репозиторий, объединяющий клиентскую часть (**TradeSync**) и серверную часть (**TradeSync Server**) через Git Submodules и единый `docker-compose.yml` для запуска одной командой.
 
-Система автоматизирует цикл закупок автомобильных шин: загрузку прайс-листов поставщиков (`.xlsx`/`.csv`), ML-сопоставление позиций с эталонным каталогом, ручную валидацию (Active Learning), оптимизацию распределения заказов по поставщикам (**SplitOptimizer**) и экспорт спецификаций в **1С / ERP** (CommerceML 2.08 / Webhook).
+Система автоматизирует цикл закупок автомобильных шин: загрузку прайс-листов поставщиков (`.xlsx`/`.csv`), ML-сопоставление позиций с эталонным каталогом, ручную валидацию (Active Learning), оптимизацию распределения заказов по поставщикам (**SplitOptimizer**) и экспорт готовых спецификаций (Excel/CSV, JSON).
 
 ---
 
@@ -33,9 +33,9 @@ full_progekt/
 - **Ядро и язык:** Python `3.14`, пакетный менеджер `uv`, FastAPI (`0.141+`, REST API + WebSocket)
 - **База данных и миграции:** PostgreSQL 15 + расширение **pgvector** (`HNSW`-индекс по косинусному расстоянию), SQLAlchemy 2.0 (`asyncpg`), Alembic
 - **Асинхронные очереди:** Celery (`5.6+`) + Redis (`7-alpine`) — очереди `celery_tasks` и `ml`
-- **ML и эмбеддинги:** PyTorch (`2.6+`), Sentence-Transformers (`3.4+`, модель `intfloat/multilingual-e5-large`, размерность `1024`), контур дообучения **tAIres-Trainer**
+- **ML и эмбеддинги:** PyTorch (`2.6+`), Sentence-Transformers (`3.4+`, модель `intfloat/multilingual-e5-large`, размерность `1024`), контур дообучения **TradeSync-Trainer**
 - **Оптимизация и данные:** SciPy (`scipy.optimize.milp` для сплита заказов), Pandas, OpenPyXL
-- **Безопасность и интеграции:** JWT (`PyJWT`), Argon2 (`pwdlib`), `httpx` (Webhook с подписью `HMAC-SHA256`), `boto3` (S3 / MinIO для весов моделей и телеметрии)
+- **Безопасность и хранилище:** JWT (`PyJWT`), Argon2 (`pwdlib`), `httpx`, `boto3` (S3 / MinIO для весов моделей и телеметрии)
 
 ### Инфраструктура (Docker Compose)
 - **`db`** (`pgvector/pgvector:pg15`) — PostgreSQL + pgvector
@@ -86,7 +86,7 @@ Docker автоматически поднимет базы данных, дож
 
 ### 4. Первичное наполнение БД и расчёт эмбеддингов (при первом запуске)
 
-Загрузите тестовых пользователей (`fulladmin@taires.com` / `fulladmin123` (`full_admin`), `admin@taires.com` / `admin123` (`admin`), `manager@taires.com` / `manager123` (`manager`), `buyer@taires.com` / `buyer123` (`manager`), `user@taires.com` / `user123` (`user` — ожидает подтверждения)), поставщиков и справочник шин, а затем сгенерируйте векторы каталога:
+Загрузите тестовых пользователей (`fulladmin@tradesync.com` / `fulladmin123` (`full_admin`), `admin@tradesync.com` / `admin123` (`admin`), `manager@tradesync.com` / `manager123` (`manager`), `buyer@tradesync.com` / `buyer123` (`manager`), `user@tradesync.com` / `user123` (`user` — ожидает подтверждения)), поставщиков и справочник шин, а затем сгенерируйте векторы каталога:
 
 ```bash
 docker compose exec server uv run --no-dev python scripts/seed_db.py
